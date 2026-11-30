@@ -16,7 +16,6 @@ export default {
             scopeEntity: null,
             credentials: [],
             credentialType: "Rego",
-            serviceType: "WoT",
             credentialsLoading: false,
             credentialsError: null,
             destroyingCredential: false,
@@ -24,11 +23,9 @@ export default {
             policyError: null
         };
     },
-    watch: {
-        credentialType(credentialType) {
-            if (credentialType === "ODRL" && this.serviceType === "WoT") {
-                this.serviceType = "NGSI-LD";
-            }
+    computed: {
+        serviceType() {
+            return this.credentialType === "Rego" ? "WoT" : "NGSI-LD";
         }
     },
     async created() {
@@ -308,8 +305,8 @@ export default {
                     <fieldset :disabled="credentialsLoading || generatingPolicy">
                         <legend class="float-none fs-6 fw-semibold mb-2">{{ $t("policy.api") }}</legend>
                         <div class="d-grid gap-2">
-                            <label v-for="api in ['WoT', 'NGSI-LD']" :key="api" class="d-flex align-items-center gap-2 border rounded p-2" :class="{ 'existing-credential': hasCredential(api), 'opacity-50': credentialType === 'ODRL' && api === 'WoT' }">
-                                <input v-model="serviceType" class="form-check-input flex-shrink-0 m-0" type="radio" name="service-type" :value="api" :disabled="credentialType === 'ODRL' && api === 'WoT'" required>
+                            <label v-for="api in ['WoT', 'NGSI-LD']" :key="api" class="d-flex align-items-center gap-2 border rounded p-2" :class="{ 'existing-credential': hasCredential(api), 'opacity-50': api !== serviceType }">
+                                <input class="form-check-input flex-shrink-0 m-0" type="radio" name="service-type" :value="api" :checked="api === serviceType" :disabled="api !== serviceType">
                                 <span>
                                     {{ api }}
                                     <span v-if="hasCredential(api)" class="visually-hidden">{{ $t("policy.already_saved") }}</span>
