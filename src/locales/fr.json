@@ -1,4 +1,15 @@
 {
+    "policy": {
+        "title": "Générer une politique d’accès",
+        "language": "Langage",
+        "api": "API",
+        "already_saved": "Déjà enregistrée",
+        "generate": "Générer",
+        "generating": "Génération…",
+        "close": "Fermer",
+        "view_content": "Afficher le contenu du justificatif",
+        "delete_credential": "Supprimer le justificatif"
+    },
     "dialogs": {
         "authentication_text": "Vous devez être authentifié pour accéder à cette page.",
         "authorization_registry_creation_failure": "La création du registre des autorisations a échoué.",
@@ -13,6 +24,7 @@
         "context_broker_deletion_failure": "La suppression du context broker a échoué.",
         "context_broker_deletion_question": "Êtes-vous sur de vouloir supprimer ce context broker ?",
         "context_broker_update_failure": "La mise à jour du context broker a échoué.",
+        "contract_detail_credential_deletion_question": "Voulez-vous supprimer ce justificatif du détail du contrat ?",
         "contract_detail_synchronization_failure": "The synchronization of the contract detail has failed.",
         "contract_detail_synchronization_question": "Are you sure you want to synchronize this contract detail?",
         "contract_detail_synchronization_success": "The synchronization of the contract detail was successful.",
@@ -93,6 +105,7 @@
         "there_is_no_authorization_registry": "Il n'y a pas de registre des autorisations.",
         "there_is_no_authorization_registry_grant": "Il n'y a pas d'identifiant de registre des autorisations.",
         "there_is_no_context_broker": "Il n'y a pas de context broker.",
+        "there_is_no_contract_detail_credential": "Aucun justificatif n’est enregistré pour ce détail du contrat.",
         "there_is_no_data_service": "Il n'y a pas de service de données.",
         "there_is_no_data_service_access": "Il n'y a pas d'accès aux services de données.",
         "there_is_no_identity_manager": "Il n'y a pas de gestionnaire d'identité.",
@@ -159,6 +172,7 @@
         "context_brokers": "context brokers",
         "continue": "continuer",
         "contract": "contrat",
+        "contract_detail_credentials": "justificatifs du détail du contrat",
         "contract_details": "détails du contrat",
         "contracts": "contrats",
         "control": "contrôle",
@@ -321,6 +335,7 @@
         "scope_entity": "scope entity",
         "scope_name": "scope name",
         "scope_type": "scope type",
+        "scope_type_help": "Seuls les types dont le champ « Scope name » est défini apparaissent dans cette liste.",
         "sequence_number": "sequence number",
         "service": "service",
         "services": "services",

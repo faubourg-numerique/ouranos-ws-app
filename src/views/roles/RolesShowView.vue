@@ -78,54 +78,6 @@ export default {
 
             this.$store.dispatch("setDisplayLoadingScreen", false);
             this.$router.push({ name: "roles.index" });
-        },
-        async synchronizeRole() {
-            let result = await this.$swal.fire({
-                title: this.$t("dialogs.role_synchronization_question"),
-                icon: "question",
-                showDenyButton: true,
-                confirmButtonText: this.Utils.capitalize(this.$t("main.yes")),
-                denyButtonText: this.Utils.capitalize(this.$t("main.no")),
-                heightAuto: false
-            });
-            if (!result.isConfirmed) {
-                return;
-            }
-            // result = await this.$swal.fire({
-            //     title: this.$t("dialogs.role_synchronization_permit_question"),
-            //     icon: "question",
-            //     showDenyButton: true,
-            //     confirmButtonText: this.Utils.capitalize(this.$t("main.permit")),
-            //     denyButtonText: this.Utils.capitalize(this.$t("main.deny")),
-            //     heightAuto: false
-            // });
-            this.$store.dispatch("setDisplayLoadingScreen", true);
-            let rego = "";
-            try {
-                rego = await this.$store.dispatch("roles/synchronizeRole", { workspaceId: this.workspace.id, role: this.role, permit: true }); // result.isConfirmed
-            } catch (error) {
-                this.$store.dispatch("setDisplayLoadingScreen", false);
-                this.error = error;
-                this.$swal.fire({
-                    title: this.$t("dialogs.role_synchronization_failure"),
-                    icon: "error",
-                    heightAuto: false
-                });
-                return;
-            }
-            this.$store.dispatch("setDisplayLoadingScreen", false);
-            this.$swal.fire({
-                title: this.$t("dialogs.role_synchronization_success"),
-                text: rego,
-                icon: "success",
-                width: "600px",
-                heightAuto: false,
-                didOpen: () => {
-                    const content = this.$swal.getHtmlContainer();
-                    content.style.textAlign = "left";
-                    content.style.whiteSpace = "pre-line";
-                }
-            });
         }
     }
 };
@@ -138,7 +90,7 @@ export default {
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>{{ role.name }}</span>
                 <span>
-                    <button v-if="$authorization.canUpdateRole(workspace.id, role.id)" class="btn btn-primary btn-sm" @click="synchronizeRole">
+                    <button v-if="$authorization.canUpdateRole(workspace.id, role.id)" class="btn btn-primary btn-sm" disabled>
                         <i class="fa-solid fa-sync-alt" />
                     </button>
                     <RouterLink v-if="$authorization.canUpdateRole(workspace.id, role.id)" :to="{ name: 'roles.edit', params: { name: role.id } }" class="btn btn-primary btn-sm ms-3">

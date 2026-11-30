@@ -1386,6 +1386,18 @@ export class Authorization {
         return false;
     }
 
+    canDestroyContractDetailCredential(workspaceId, credentialId) {
+        if (!this.permissions.DELETE) {
+            return false;
+        }
+        for (const pattern of this.permissions.DELETE) {
+            if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/contract-detail-credentials/${credentialId}`)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     canStoreWoTActionInputProperty(workspaceId) {
         if (!this.permissions.POST) {
             return false;

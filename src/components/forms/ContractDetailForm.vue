@@ -27,7 +27,7 @@ export default {
     },
     computed: {
         scopeTypes() {
-            if (!this.contract.scopeType) {
+            if (!this.contract.scopeType || !this.contract.scopeEntity) {
                 return [];
             }
 
@@ -168,13 +168,14 @@ export default {
             <input id="set-a-scope" class="form-check-input" type="checkbox" v-model="setAScope">
             <label for="set-a-scope" class="form-check-label">{{ Utils.capitalize($t("main.set_a_scope")) }}</label>
         </div>
-        <template v-if="setAScope && contract.scopeType && contract.scopeEntity">
+        <template v-if="setAScope">
             <div class="mb-3">
                 <label for="scope-type" class="form-label">{{ Utils.capitalize($t("main.scope_type")) }}</label>
-                <select id="scope-type" v-model="contractDetail.scopeType" class="form-select" required>
+                <select id="scope-type" v-model="contractDetail.scopeType" class="form-select" aria-describedby="scope-type-help" required>
                     <option :value="null">---</option>
                     <option v-for="type in scopeTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
                 </select>
+                <small id="scope-type-help" class="form-text d-block">{{ $t("main.scope_type_help") }}</small>
             </div>
             <div class="mb-3" v-if="contractDetail.scopeType">
                 <label for="scope-entity" class="form-label">{{ Utils.capitalize($t("main.scope_entity")) }}</label>

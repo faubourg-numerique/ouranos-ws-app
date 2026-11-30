@@ -76,13 +76,29 @@ export default {
             }
             commit("removeContractDetail", { workspaceId, contractDetail });
         },
-        async synchronizeContractDetail({ commit }, { workspaceId, contractDetail }) {
-            let response;
+        async fetchCredentials(context, { workspaceId, contractDetailId }) {
             try {
-                response = await this.$api.post(`/workspace/${workspaceId}/contract-details/${contractDetail.id}/synchronize`);
-                return response.data.details;
+                const response = await this.$api.get(`/workspace/${workspaceId}/contract-detail-credentials`, {
+                    params: { hasContractDetail: contractDetailId }
+                });
+                return response.data;
             } catch (error) {
-                throw error.response.data || {};
+                throw error.response?.data || { title: error.message };
+            }
+        },
+        async destroyCredential(context, { workspaceId, credentialId }) {
+            try {
+                await this.$api.delete(`/workspace/${workspaceId}/contract-detail-credentials/${credentialId}`);
+            } catch (error) {
+                throw error.response?.data || { title: error.message };
+            }
+        },
+        async synchronizeContractDetail(context, { workspaceId, contractDetail, credentialType, serviceType }) {
+            try {
+                const response = await this.$api.post(`/workspace/${workspaceId}/contract-details/${contractDetail.id}/synchronize`, { credentialType, serviceType });
+                return response.data;
+            } catch (error) {
+                throw error.response?.data || { title: error.message };
             }
         }
     }

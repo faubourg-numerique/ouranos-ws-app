@@ -135,10 +135,11 @@ export default {
         </div>
         <div class="mb-3">
             <label for="scope-type" class="form-label">{{ Utils.capitalize($t("main.scope_type")) }}</label>
-            <select id="scope-type" v-model="contract.scopeType" class="form-select" required>
+            <select id="scope-type" v-model="contract.scopeType" class="form-select" aria-describedby="scope-type-help" required>
                 <option :value="null">---</option>
                 <option v-for="type in scopeTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
             </select>
+            <small id="scope-type-help" class="form-text d-block">{{ $t("main.scope_type_help") }}</small>
         </div>
         <div class="mb-3" v-if="contract.scopeType">
             <label for="scope-entity" class="form-label">{{ Utils.capitalize($t("main.scope_entity")) }}</label>
