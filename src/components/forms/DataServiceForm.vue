@@ -19,25 +19,50 @@ export default {
             dataService: {
                 name: null,
                 isDemand: false,
-                isOffer: false
+                isOffer: false,
+                isAsynchronous: false
             },
             dataActionIds: [],
             propertyIds: []
         };
     },
     computed: {
+        dataActions() {
+            return this.$store.getters["dataActions/getDataActions"];
+        },
+        dataActionId: {
+            get() {
+                return this.dataActionIds[0] ?? null;
+            },
+            set(id) {
+                this.dataActionIds = id ? [id] : [];
+            }
+        },
+        isCommand() {
+            return this.dataActions[this.dataActionId]?.name === "COMMAND";
+        },
         properties() {
             if (!this.dataService.hasEntityType) {
                 return [];
             }
 
-            return this.$store.getters["properties/getProperties"](this.workspace.id, this.dataService.hasEntityType);
+            const properties = this.$store.getters["properties/getProperties"](this.workspace.id, this.dataService.hasEntityType);
+            return Object.values(properties).filter(property => !this.isHiddenProperty(property));
+        },
+        selectedPropertyIds() {
+            const visibleIds = new Set(this.properties.map(property => property.id));
+            return this.propertyIds.filter(id => visibleIds.has(id));
         }
     },
     watch: {
         "dataService.name"(name) {
             if (name === "") {
                 delete this.dataService.name;
+            }
+        },
+        isCommand(isCommand) {
+            if (!isCommand) {
+                this.dataService.isAsynchronous = false;
             }
         }
     },
@@ -54,18 +79,21 @@ export default {
             const dataServiceActions = this.$store.getters["dataServiceActions/getDataServiceActionsByDataServiceId"](this.workspace.id, this.dataService.id);
             const dataServiceProperties = this.$store.getters["dataServiceProperties/getDataServicePropertiesByDataServiceId"](this.workspace.id, this.dataService.id);
 
-            dataServiceActions.forEach(dataServiceAction => {
-                this.dataActionIds.push(dataServiceAction.hasDataAction);
-            });
+            this.dataActionId = dataServiceActions[0]?.hasDataAction;
             dataServiceProperties.forEach(dataServiceProperty => {
                 this.propertyIds.push(dataServiceProperty.hasProperty);
             });
         }
 
         this.types = this.$store.getters["types/getTypes"](this.workspace.id);
-        this.dataActions = this.$store.getters["dataActions/getDataActions"];
+        if (!this.isCommand) {
+            this.dataService.isAsynchronous = false;
+        }
     },
     methods: {
+        isHiddenProperty(property) {
+            return property.name === "commands" || property.name.endsWith("-STATUS") || property.name.endsWith("-RESULT");
+        },
         async storeDataService() {
             this.$store.dispatch("setDisplayLoadingScreen", true);
 
@@ -103,7 +131,7 @@ export default {
                 }
             }
 
-            for (const propertyId of this.propertyIds) {
+            for (const propertyId of this.selectedPropertyIds) {
                 const dataServiceProperty = {
                     hasProperty: propertyId,
                     hasDataService: this.dataService.id,
@@ -197,7 +225,7 @@ export default {
                 }
             }
 
-            for (const propertyId of this.propertyIds) {
+            for (const propertyId of this.selectedPropertyIds) {
                 const dataServiceProperty = {
                     hasProperty: propertyId,
                     hasDataService: this.dataService.id,
@@ -239,15 +267,15 @@ export default {
             </select>
         </div>
         <div class="mb-3">
-            <label for="properties" class="form-label">{{ Utils.capitalize($t("main.properties")) }}</label>
-            <select id="properties" v-model="propertyIds" class="form-select" multiple required>
-                <option v-for="property in properties" :key="property.id" :value="property.id">{{ property.name }}</option>
+            <label for="data-actions" class="form-label">{{ Utils.capitalize($t("main.action")) }}</label>
+            <select id="data-actions" v-model="dataActionId" class="form-select" required>
+                <option v-for="dataAction in dataActions" :key="dataAction.id" :value="dataAction.id">{{ dataAction.name }}</option>
             </select>
         </div>
         <div class="mb-3">
-            <label for="data-actions" class="form-label">{{ Utils.capitalize($t("main.actions")) }}</label>
-            <select id="data-actions" v-model="dataActionIds" class="form-select" multiple required>
-                <option v-for="dataAction in dataActions" :key="dataAction.id" :value="dataAction.id">{{ dataAction.name }}</option>
+            <label for="properties" class="form-label">{{ Utils.capitalize($t("main.properties")) }}</label>
+            <select id="properties" v-model="propertyIds" class="form-select" multiple required>
+                <option v-for="property in properties" :key="property.id" :value="property.id">{{ property.name }}</option>
             </select>
         </div>
         <div class="form-check mb-3">
@@ -257,6 +285,10 @@ export default {
         <div class="form-check mb-3">
             <input id="is-offer" v-model="dataService.isOffer" class="form-check-input" type="checkbox">
             <label for="is-offer" class="form-check-label">{{ Utils.capitalize($t("main.is_offer")) }}</label>
+        </div>
+        <div class="form-check mb-3" v-if="isCommand">
+            <input id="is-asynchronous" v-model="dataService.isAsynchronous" class="form-check-input" type="checkbox">
+            <label for="is-asynchronous" class="form-check-label">{{ Utils.capitalize($t("main.is_asynchronous")) }}</label>
         </div>
         <button type="submit" class="btn btn-primary">{{ update ? Utils.capitalize($t("main.update")) : Utils.capitalize($t("main.create")) }}</button>
     </form>

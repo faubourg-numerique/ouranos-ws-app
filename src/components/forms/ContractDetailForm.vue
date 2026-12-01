@@ -104,6 +104,7 @@ export default {
         if (this.contractDetailProp) {
             this.update = true;
             Object.assign(this.contractDetail, this.contractDetailProp);
+            this.setAScope = Boolean(this.contractDetail.scopeType && this.contractDetail.scopeEntity);
         }
 
         this.roles = this.$store.getters["roles/getRoles"](this.workspace.id);
