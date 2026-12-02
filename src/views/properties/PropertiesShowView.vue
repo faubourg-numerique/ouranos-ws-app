@@ -148,6 +148,14 @@ export default {
                     <dd class="col-sm-8">
                         <BooleanIcon :value="property.mandatory" />
                     </dd>
+                    <dt class="col-sm-4">{{ Utils.capitalize($t("main.command")) }}</dt>
+                    <dd class="col-sm-8">
+                        <BooleanIcon :value="property.command ?? false" />
+                    </dd>
+                    <template v-if="property.command">
+                        <dt class="col-sm-4">{{ Utils.capitalize($t("main.command_type")) }}</dt>
+                        <dd class="col-sm-8">{{ property.commandType }}</dd>
+                    </template>
                     <dt class="col-sm-4">{{ Utils.capitalize($t("main.temporal")) }}</dt>
                     <dd class="col-sm-8">
                         <BooleanIcon :value="property.temporal" />

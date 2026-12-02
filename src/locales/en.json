@@ -173,6 +173,8 @@
         "client_id": "client id",
         "client_secret": "client secret",
         "close": "close",
+        "command": "command",
+        "command_type": "command type",
         "context_broker": "context broker",
         "context_broker_tenant": "context broker tenant",
         "context_brokers": "context brokers",

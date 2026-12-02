@@ -168,6 +168,8 @@
         "client_id": "client id",
         "client_secret": "client secret",
         "close": "fermer",
+        "command": "commande",
+        "command_type": "type de commande",
         "context_broker": "context broker",
         "context_broker_tenant": "tenant du context broker",
         "context_brokers": "context brokers",

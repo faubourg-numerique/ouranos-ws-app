@@ -20,6 +20,8 @@ export default {
             property: {
                 standard: false,
                 mandatory: false,
+                command: false,
+                commandType: null,
                 temporal: false,
                 multiValued: false
             }
@@ -56,6 +58,11 @@ export default {
                 delete this.property.propertyNgsiLdValueType;
                 delete this.property.geoPropertyNgsiLdType;
                 delete this.property.geoPropertyGeographic;
+            }
+        },
+        "property.command"(command) {
+            if (!command) {
+                this.property.commandType = null;
             }
         },
         "property.temporal"(temporal) {
@@ -211,6 +218,18 @@ export default {
         <div class="form-check mb-3">
             <input id="mandatory" v-model="property.mandatory" class="form-check-input" type="checkbox">
             <label for="mandatory" class="form-check-label">{{ Utils.capitalize($t("main.mandatory")) }}</label>
+        </div>
+        <div class="form-check mb-3">
+            <input id="command" v-model="property.command" class="form-check-input" type="checkbox">
+            <label for="command" class="form-check-label">{{ Utils.capitalize($t("main.command")) }}</label>
+        </div>
+        <div v-if="property.command" class="mb-3">
+            <label for="command-type" class="form-label">{{ Utils.capitalize($t("main.command_type")) }}</label>
+            <select id="command-type" v-model="property.commandType" class="form-select" required>
+                <option value="request">request</option>
+                <option value="status">status</option>
+                <option value="result">result</option>
+            </select>
         </div>
         <div class="form-check mb-3">
             <input id="temporal" v-model="property.temporal" class="form-check-input" type="checkbox" :disabled="isPropertyOfProperty">
