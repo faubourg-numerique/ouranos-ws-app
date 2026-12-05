@@ -47,7 +47,8 @@ export default {
             }
 
             const properties = this.$store.getters["properties/getProperties"](this.workspace.id, this.dataService.hasEntityType);
-            return Object.values(properties).filter(property => !this.isHiddenProperty(property));
+            return Object.values(properties).filter(property => !this.isHiddenProperty(property)
+                && (this.isCommand ? property.command && property.commandType === "request" : !property.command));
         },
         selectedPropertyIds() {
             const visibleIds = new Set(this.properties.map(property => property.id));
@@ -61,6 +62,7 @@ export default {
             }
         },
         isCommand(isCommand) {
+            this.propertyIds = this.selectedPropertyIds;
             if (!isCommand) {
                 this.dataService.isAsynchronous = false;
             }
