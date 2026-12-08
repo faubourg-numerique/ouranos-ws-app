@@ -75,6 +75,31 @@ export default {
                 throw error.response.data || {};
             }
             commit("removeDataServiceAccess", { workspaceId, dataServiceAccess });
+        },
+        async fetchCredentials(context, { workspaceId, dataServiceAccessId }) {
+            try {
+                const response = await this.$api.get(`/workspace/${workspaceId}/data-service-access-credentials`, {
+                    params: { hasDataServiceAccess: dataServiceAccessId }
+                });
+                return response.data;
+            } catch (error) {
+                throw error.response?.data || { title: error.message };
+            }
+        },
+        async destroyCredential(context, { workspaceId, credentialId }) {
+            try {
+                await this.$api.delete(`/workspace/${workspaceId}/data-service-access-credentials/${credentialId}`);
+            } catch (error) {
+                throw error.response?.data || { title: error.message };
+            }
+        },
+        async synchronizeDataServiceAccess(context, { workspaceId, dataServiceAccess, credentialType, serviceType }) {
+            try {
+                const response = await this.$api.post(`/workspace/${workspaceId}/data-service-accesses/${dataServiceAccess.id}/synchronize`, { credentialType, serviceType });
+                return response.data;
+            } catch (error) {
+                throw error.response?.data || { title: error.message };
+            }
         }
     }
 };

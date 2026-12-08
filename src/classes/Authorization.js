@@ -906,6 +906,30 @@ export class Authorization {
         return false;
     }
 
+    canSynchronizeDataServiceAccess(workspaceId, dataServiceAccessId) {
+        if (!this.permissions.POST) {
+            return false;
+        }
+        for (const pattern of this.permissions.POST) {
+            if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/data-service-accesses/${dataServiceAccessId}/synchronize`)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    canDestroyDataServiceAccessCredential(workspaceId, credentialId) {
+        if (!this.permissions.DELETE) {
+            return false;
+        }
+        for (const pattern of this.permissions.DELETE) {
+            if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/data-service-access-credentials/${credentialId}`)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     canIndexVCVerifiers() {
         if (!this.permissions.GET) {
             return false;
@@ -1380,18 +1404,6 @@ export class Authorization {
         }
         for (const pattern of this.permissions.DELETE) {
             if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/contract-details/${contractDetailId}`)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    canDestroyContractDetailCredential(workspaceId, credentialId) {
-        if (!this.permissions.DELETE) {
-            return false;
-        }
-        for (const pattern of this.permissions.DELETE) {
-            if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/contract-detail-credentials/${credentialId}`)) {
                 return true;
             }
         }
