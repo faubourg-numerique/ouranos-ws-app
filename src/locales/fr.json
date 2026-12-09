@@ -6,6 +6,8 @@
         "already_saved": "Déjà enregistrée",
         "generate": "Générer",
         "generating": "Génération…",
+        "deploy": "Déployer la politique d’accès",
+        "deployed": "La politique d’accès a été déployée.",
         "close": "Fermer",
         "view_content": "Afficher le contenu du justificatif",
         "delete_credential": "Supprimer le justificatif"

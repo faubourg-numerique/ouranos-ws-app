@@ -18,12 +18,18 @@ export default {
             credentialsError: null,
             destroyingCredential: false,
             generatingPolicy: false,
+            deployingPolicy: false,
+            policyDeployed: false,
             policyError: null
         };
     },
     computed: {
         serviceType() {
             return this.credentialType === "Rego" ? "WoT" : "NGSI-LD";
+        },
+        deploymentDisabled() {
+            return this.credentialsLoading || this.generatingPolicy || this.destroyingCredential || this.deployingPolicy ||
+                (!this.credentialsError && !this.credentials.some(credential => credential.credentialType === "Rego" && credential.serviceType === "WoT"));
         }
     },
     created() {
@@ -138,7 +144,7 @@ export default {
                 denyButtonText: this.Utils.capitalize(this.$t("main.no")),
                 heightAuto: false
             });
-            if (!result.isConfirmed || this.destroyingCredential) {
+            if (!result.isConfirmed || this.destroyingCredential || this.deployingPolicy) {
                 return;
             }
 
@@ -150,6 +156,7 @@ export default {
                     credentialId: credential.id
                 });
                 this.credentials = this.credentials.filter(item => item.id !== credential.id);
+                this.policyDeployed = false;
             } catch (error) {
                 this.credentialsError = error;
             } finally {
@@ -180,11 +187,30 @@ export default {
                 } else {
                     this.credentials.splice(index, 1, credential);
                 }
+                this.policyDeployed = false;
                 this.$refs.policyDialog.close();
             } catch (error) {
                 this.policyError = error;
             } finally {
                 this.generatingPolicy = false;
+            }
+        },
+        async deployPolicy() {
+            if (this.deploymentDisabled) return;
+
+            this.error = null;
+            this.policyDeployed = false;
+            this.deployingPolicy = true;
+            try {
+                await this.$store.dispatch("dataServiceAccesses/deployDataServiceAccess", {
+                    workspaceId: this.workspace.id,
+                    dataServiceAccessId: this.dataServiceAccess.id
+                });
+                this.policyDeployed = true;
+            } catch (error) {
+                this.error = error;
+            } finally {
+                this.deployingPolicy = false;
             }
         }
     }
@@ -197,20 +223,25 @@ export default {
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>{{ dataServiceAccess.id }}</span>
-                <span>
-                    <button v-if="$authorization.canPublishDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-primary btn-sm" type="button" :title="$t('policy.title')" :aria-label="$t('policy.title')" :disabled="credentialsLoading || generatingPolicy || destroyingCredential" @click="openPolicyForm">
+                <span class="d-flex gap-3">
+                    <button v-if="$authorization.canPublishDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-primary btn-sm" type="button" :title="$t('policy.title')" :aria-label="$t('policy.title')" :disabled="credentialsLoading || generatingPolicy || destroyingCredential || deployingPolicy" @click="openPolicyForm">
                         <i class="fa-solid fa-sync-alt" />
                     </button>
-                    <RouterLink v-if="$authorization.canUpdateDataServiceAccess(workspace.id, dataServiceAccess.id)" :to="{ name: 'dataServiceAccesses.edit', params: { name: dataServiceAccess.id } }" class="btn btn-primary btn-sm" :class="{ 'ms-3': $authorization.canPublishDataServiceAccess(workspace.id, dataServiceAccess.id) }">
+                    <button v-if="$authorization.canDeployDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-primary btn-sm" type="button" :title="$t('policy.deploy')" :aria-label="$t('policy.deploy')" :aria-busy="deployingPolicy" :disabled="deploymentDisabled" @click="deployPolicy">
+                        <i v-if="deployingPolicy" class="fa-solid fa-spinner fa-spin" aria-hidden="true" />
+                        <i v-else class="fa-solid fa-rocket" aria-hidden="true" />
+                    </button>
+                    <RouterLink v-if="$authorization.canUpdateDataServiceAccess(workspace.id, dataServiceAccess.id)" :to="{ name: 'dataServiceAccesses.edit', params: { name: dataServiceAccess.id } }" class="btn btn-primary btn-sm">
                         <i class="fa-solid fa-pencil-alt" />
                     </RouterLink>
-                    <button v-if="$authorization.canDestroyDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-danger btn-sm ms-3" @click="destroyDataServiceAccess">
+                    <button v-if="$authorization.canDestroyDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-danger btn-sm" :disabled="deployingPolicy" @click="destroyDataServiceAccess">
                         <i class="fa-solid fa-trash-can" />
                     </button>
                 </span>
             </div>
             <div class="card-body">
                 <ApiErrorAlert v-if="error" :error="error" />
+                <div v-if="policyDeployed" class="alert alert-success" role="status">{{ $t("policy.deployed") }}</div>
                 <dl class="row mb-0">
                     <dt class="col-sm-4">{{ Utils.capitalize($t("main.id")) }}</dt>
                     <dd class="col-sm-8">{{ dataServiceAccess.id }}</dd>
@@ -246,7 +277,7 @@ export default {
                                 <td>{{ credential.credentialType }}</td>
                                 <td>{{ credential.serviceType }}</td>
                                 <td class="text-end">
-                                    <button v-if="$authorization.canDestroyDataServiceAccessCredential(workspace.id, credential.id)" type="button" class="btn btn-danger btn-sm" :title="$t('policy.delete_credential')" :aria-label="$t('policy.delete_credential')" :disabled="destroyingCredential" @click="destroyCredential(credential)">
+                                    <button v-if="$authorization.canDestroyDataServiceAccessCredential(workspace.id, credential.id)" type="button" class="btn btn-danger btn-sm" :title="$t('policy.delete_credential')" :aria-label="$t('policy.delete_credential')" :disabled="destroyingCredential || deployingPolicy" @click="destroyCredential(credential)">
                                         <i class="fa-solid fa-trash-can" />
                                     </button>
                                 </td>

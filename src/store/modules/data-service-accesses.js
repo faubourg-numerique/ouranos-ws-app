@@ -100,6 +100,13 @@ export default {
             } catch (error) {
                 throw error.response?.data || { title: error.message };
             }
+        },
+        async deployDataServiceAccess(context, { workspaceId, dataServiceAccessId }) {
+            try {
+                await this.$api.post(`/workspace/${workspaceId}/data-service-accesses/${dataServiceAccessId}/deploy`);
+            } catch (error) {
+                throw error.response?.data || { title: error.message };
+            }
         }
     }
 };

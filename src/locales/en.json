@@ -6,6 +6,8 @@
         "already_saved": "Already saved",
         "generate": "Generate",
         "generating": "Generating…",
+        "deploy": "Deploy the access policy",
+        "deployed": "The access policy has been deployed.",
         "close": "Close",
         "view_content": "View credential content",
         "delete_credential": "Delete credential"

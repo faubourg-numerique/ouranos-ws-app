@@ -918,6 +918,18 @@ export class Authorization {
         return false;
     }
 
+    canDeployDataServiceAccess(workspaceId, dataServiceAccessId) {
+        if (!this.permissions.POST) {
+            return false;
+        }
+        for (const pattern of this.permissions.POST) {
+            if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/data-service-accesses/${dataServiceAccessId}/deploy`)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     canDestroyDataServiceAccessCredential(workspaceId, credentialId) {
         if (!this.permissions.DELETE) {
             return false;
