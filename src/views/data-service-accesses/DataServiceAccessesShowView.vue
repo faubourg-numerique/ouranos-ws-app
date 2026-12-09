@@ -168,7 +168,7 @@ export default {
             this.policyError = null;
             this.generatingPolicy = true;
             try {
-                const credential = await this.$store.dispatch("dataServiceAccesses/synchronizeDataServiceAccess", {
+                const credential = await this.$store.dispatch("dataServiceAccesses/publishDataServiceAccess", {
                     workspaceId: this.workspace.id,
                     dataServiceAccess: this.dataServiceAccess,
                     credentialType: this.credentialType,
@@ -198,10 +198,10 @@ export default {
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span>{{ dataServiceAccess.id }}</span>
                 <span>
-                    <button v-if="$authorization.canSynchronizeDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-primary btn-sm" type="button" :title="$t('policy.title')" :aria-label="$t('policy.title')" :disabled="credentialsLoading || generatingPolicy || destroyingCredential" @click="openPolicyForm">
+                    <button v-if="$authorization.canPublishDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-primary btn-sm" type="button" :title="$t('policy.title')" :aria-label="$t('policy.title')" :disabled="credentialsLoading || generatingPolicy || destroyingCredential" @click="openPolicyForm">
                         <i class="fa-solid fa-sync-alt" />
                     </button>
-                    <RouterLink v-if="$authorization.canUpdateDataServiceAccess(workspace.id, dataServiceAccess.id)" :to="{ name: 'dataServiceAccesses.edit', params: { name: dataServiceAccess.id } }" class="btn btn-primary btn-sm" :class="{ 'ms-3': $authorization.canSynchronizeDataServiceAccess(workspace.id, dataServiceAccess.id) }">
+                    <RouterLink v-if="$authorization.canUpdateDataServiceAccess(workspace.id, dataServiceAccess.id)" :to="{ name: 'dataServiceAccesses.edit', params: { name: dataServiceAccess.id } }" class="btn btn-primary btn-sm" :class="{ 'ms-3': $authorization.canPublishDataServiceAccess(workspace.id, dataServiceAccess.id) }">
                         <i class="fa-solid fa-pencil-alt" />
                     </RouterLink>
                     <button v-if="$authorization.canDestroyDataServiceAccess(workspace.id, dataServiceAccess.id)" class="btn btn-danger btn-sm ms-3" @click="destroyDataServiceAccess">

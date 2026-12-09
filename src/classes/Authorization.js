@@ -906,12 +906,12 @@ export class Authorization {
         return false;
     }
 
-    canSynchronizeDataServiceAccess(workspaceId, dataServiceAccessId) {
+    canPublishDataServiceAccess(workspaceId, dataServiceAccessId) {
         if (!this.permissions.POST) {
             return false;
         }
         for (const pattern of this.permissions.POST) {
-            if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/data-service-accesses/${dataServiceAccessId}/synchronize`)) {
+            if (Utils.regexMatch(pattern, `/api/workspace/${workspaceId}/data-service-accesses/${dataServiceAccessId}/publish`)) {
                 return true;
             }
         }

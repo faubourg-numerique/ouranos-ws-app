@@ -93,9 +93,9 @@ export default {
                 throw error.response?.data || { title: error.message };
             }
         },
-        async synchronizeDataServiceAccess(context, { workspaceId, dataServiceAccess, credentialType, serviceType }) {
+        async publishDataServiceAccess(context, { workspaceId, dataServiceAccess, credentialType, serviceType }) {
             try {
-                const response = await this.$api.post(`/workspace/${workspaceId}/data-service-accesses/${dataServiceAccess.id}/synchronize`, { credentialType, serviceType });
+                const response = await this.$api.post(`/workspace/${workspaceId}/data-service-accesses/${dataServiceAccess.id}/publish`, { credentialType, serviceType });
                 return response.data;
             } catch (error) {
                 throw error.response?.data || { title: error.message };
