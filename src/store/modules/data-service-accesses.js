@@ -20,6 +20,9 @@ export default {
         }
     },
     mutations: {
+        setDataServiceAccesses(state, { workspaceId, dataServiceAccesses }) {
+            state.dataServiceAccesses[workspaceId] = Object.fromEntries(dataServiceAccesses.map(item => [item.id, item]));
+        },
         setDataServiceAccess(state, { workspaceId, dataServiceAccess }) {
             if (!(workspaceId in state.dataServiceAccesses)) {
                 state.dataServiceAccesses[workspaceId] = {};
@@ -39,10 +42,7 @@ export default {
         },
         async fetchDataServiceAccesses({ commit }, workspaceId) {
             const response = await this.$api.get(`/workspace/${workspaceId}/data-service-accesses`);
-            const dataServiceAccesses = response.data;
-            dataServiceAccesses.forEach(dataServiceAccess => {
-                commit("setDataServiceAccess", { workspaceId, dataServiceAccess });
-            });
+            commit("setDataServiceAccesses", { workspaceId, dataServiceAccesses: response.data });
         },
         async storeDataServiceAccess({ commit }, { workspaceId, dataServiceAccess }) {
             let response;
@@ -93,19 +93,25 @@ export default {
                 throw error.response?.data || { title: error.message };
             }
         },
-        async publishDataServiceAccess(context, { workspaceId, dataServiceAccess, credentialType, serviceType }) {
+        async publishDataServiceAccess({ dispatch }, { workspaceId, dataServiceAccess, credentialType, serviceType }) {
             try {
                 const response = await this.$api.post(`/workspace/${workspaceId}/data-service-accesses/${dataServiceAccess.id}/publish`, { credentialType, serviceType });
                 return response.data;
             } catch (error) {
                 throw error.response?.data || { title: error.message };
+            } finally {
+                if (credentialType === "Rego") {
+                    await dispatch("contracts/refreshPolicyData", { workspaceId }, { root: true });
+                }
             }
         },
-        async deployDataServiceAccess(context, { workspaceId, dataServiceAccessId }) {
+        async deployDataServiceAccess({ dispatch }, { workspaceId, dataServiceAccessId }) {
             try {
                 await this.$api.post(`/workspace/${workspaceId}/data-service-accesses/${dataServiceAccessId}/deploy`);
             } catch (error) {
                 throw error.response?.data || { title: error.message };
+            } finally {
+                await dispatch("contracts/refreshPolicyData", { workspaceId }, { root: true });
             }
         }
     }

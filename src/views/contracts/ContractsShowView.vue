@@ -1,10 +1,12 @@
 <script>
 import ApiErrorAlert from "@/components/ApiErrorAlert";
+import BooleanIcon from "@/components/BooleanIcon";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
 export default {
     components: {
         ApiErrorAlert,
+        BooleanIcon,
         BreadcrumbNav
     },
     data() {
@@ -16,6 +18,8 @@ export default {
     },
     async created() {
         const workspaceId = this.$route.params.workspaceId;
+        this.error = this.$store.state.contracts.policyError;
+        this.$store.commit("contracts/setPolicyError", null);
         this.workspace = this.$store.getters["workspaces/getWorkspace"](workspaceId);
         this.service = this.$store.getters["services/getService"](this.workspace.hasService);
 
@@ -50,7 +54,7 @@ export default {
             try {
                 this.scopeEntity = await this.$store.dispatch("entities/showEntity", { workspaceId: this.workspace.id, entityId: scopeEntityId });
             } catch (error) {
-                this.error = error;
+                this.error = this.error || error;
             }
         }
     },
@@ -112,7 +116,12 @@ export default {
             try {
                 await this.$store.dispatch("contracts/destroyContract", { workspaceId: this.workspace.id, contract: this.contract });
             } catch (error) {
+                const route = await this.$store.dispatch("contracts/handlePolicyError", { workspaceId: this.workspace.id, error });
                 this.$store.dispatch("setDisplayLoadingScreen", false);
+                if (route) {
+                    this.$router.replace(route);
+                    return;
+                }
                 this.error = error;
                 this.$swal.fire({
                     title: this.$t("dialogs.contract_deletion_failure"),
@@ -142,7 +151,7 @@ export default {
                     <RouterLink v-if="$authorization.canUpdateContract(workspace.id, contract.id)" :to="{ name: 'contracts.edit', params: { contractId: contract.id } }" class="btn btn-primary btn-sm ms-3">
                         <i class="fa-solid fa-pencil-alt" />
                     </RouterLink>
-                    <button v-if="$authorization.canDestroyContract(workspace.id, contract.id)" class="btn btn-danger btn-sm ms-3" @click="destroyContract" disabled>
+                    <button v-if="$authorization.canDestroyContract(workspace.id, contract.id)" class="btn btn-danger btn-sm ms-3" @click="destroyContract">
                         <i class="fa-solid fa-trash-can" />
                     </button>
                 </span>
@@ -190,6 +199,7 @@ export default {
                             <th />
                             <th>{{ Utils.capitalize($t("main.id")) }}</th>
                             <th>{{ Utils.capitalize($t("main.role")) }}</th>
+                            <th>{{ Utils.capitalize($t("main.synchronized")) }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -200,7 +210,8 @@ export default {
                                 </RouterLink>
                             </td>
                             <td>{{ contractDetail.id }}</td>
-                            <td>{{ getRole(contractDetail.hasRole).name }}</td>
+                            <td>{{ getRole(contractDetail.hasRole)?.name || contractDetail.hasRole }}</td>
+                            <td><BooleanIcon :value="contractDetail.synchronized" /></td>
                         </tr>
                     </tbody>
                 </table>

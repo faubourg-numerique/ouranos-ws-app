@@ -116,7 +116,12 @@ export default {
             try {
                 this.contractDetail = await this.$store.dispatch("contractDetails/storeContractDetail", { workspaceId: this.workspace.id, contractDetail: this.contractDetail });
             } catch (error) {
+                const route = await this.$store.dispatch("contracts/handlePolicyError", { workspaceId: this.workspace.id, error });
                 this.$store.dispatch("setDisplayLoadingScreen", false);
+                if (route) {
+                    this.$router.replace(route);
+                    return;
+                }
                 this.error = error;
                 this.$swal.fire({
                     title: this.$t("dialogs.contract_detail_creation_failure"),
@@ -135,7 +140,12 @@ export default {
             try {
                 await this.$store.dispatch("contractDetails/updateContractDetail", { workspaceId: this.workspace.id, contractDetail: this.contractDetail });
             } catch (error) {
+                const route = await this.$store.dispatch("contracts/handlePolicyError", { workspaceId: this.workspace.id, error });
                 this.$store.dispatch("setDisplayLoadingScreen", false);
+                if (route) {
+                    this.$router.replace(route);
+                    return;
+                }
                 this.error = error;
                 this.$swal.fire({
                     title: this.$t("dialogs.contract_detail_update_failure"),

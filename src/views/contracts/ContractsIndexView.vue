@@ -12,6 +12,8 @@ export default {
     },
     created() {
         const workspaceId = this.$route.params.workspaceId;
+        this.error = this.$store.state.contracts.policyError;
+        this.$store.commit("contracts/setPolicyError", null);
         this.workspace = this.$store.getters["workspaces/getWorkspace"](workspaceId);
 
         this.contracts = this.$store.getters["contracts/getContracts"](this.workspace.id);

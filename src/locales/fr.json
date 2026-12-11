@@ -1,5 +1,6 @@
 {
     "policy": {
+        "error_details": "Détails de l’erreur et identifiants concernés",
         "title": "Générer une politique d’accès",
         "language": "Langage",
         "api": "API",
@@ -27,6 +28,13 @@
         "context_broker_deletion_question": "Êtes-vous sur de vouloir supprimer ce context broker ?",
         "context_broker_update_failure": "La mise à jour du context broker a échoué.",
         "data_service_access_credential_deletion_question": "Voulez-vous supprimer ce justificatif de l’accès au service de données ?",
+        "contract_deletion_question": "Voulez-vous supprimer ce contrat et tous ses détails ? Les autorisations associées seront recalculées.",
+        "contract_detail_deletion_question": "Voulez-vous supprimer ce détail du contrat et recalculer les autorisations associées ?",
+        "contract_creation_failure": "La création du contrat a échoué.",
+        "contract_update_failure": "La modification du contrat a échoué.",
+        "contract_deletion_failure": "La suppression du contrat a échoué.",
+        "contract_detail_creation_failure": "La création du détail du contrat a échoué.",
+        "contract_detail_deletion_failure": "La suppression du détail du contrat a échoué.",
         "contract_detail_synchronization_failure": "The synchronization of the contract detail has failed.",
         "contract_detail_synchronization_question": "Are you sure you want to synchronize this contract detail?",
         "contract_detail_synchronization_success": "The synchronization of the contract detail was successful.",

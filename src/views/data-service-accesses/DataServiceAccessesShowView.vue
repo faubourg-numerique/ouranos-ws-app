@@ -1,11 +1,13 @@
 <script>
 import ApiErrorAlert from "@/components/ApiErrorAlert";
+import BooleanIcon from "@/components/BooleanIcon";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 import SpinnerAnimation from "@/components/SpinnerAnimation";
 
 export default {
     components: {
         ApiErrorAlert,
+        BooleanIcon,
         BreadcrumbNav,
         SpinnerAnimation
     },
@@ -24,6 +26,10 @@ export default {
         };
     },
     computed: {
+        dataServiceAccess() {
+            const { workspaceId, dataServiceAccessId } = this.$route.params;
+            return this.$store.getters["dataServiceAccesses/getDataServiceAccess"](workspaceId, dataServiceAccessId);
+        },
         serviceType() {
             return this.credentialType === "Rego" ? "WoT" : "NGSI-LD";
         },
@@ -35,9 +41,6 @@ export default {
     created() {
         const workspaceId = this.$route.params.workspaceId;
         this.workspace = this.$store.getters["workspaces/getWorkspace"](workspaceId);
-
-        const dataServiceAccessId = this.$route.params.dataServiceAccessId;
-        this.dataServiceAccess = this.$store.getters["dataServiceAccesses/getDataServiceAccess"](this.workspace.id, dataServiceAccessId);
 
         this.role = this.$store.getters["roles/getRole"](this.workspace.id, this.dataServiceAccess.hasRole);
         this.dataService = this.$store.getters["dataServices/getDataService"](this.workspace.id, this.dataServiceAccess.hasDataService);
@@ -249,6 +252,8 @@ export default {
                     <dd class="col-sm-8 mb-0">
                         <RouterLink :to="{ name: 'dataServices.show', params: { dataServiceId: dataServiceAccess.hasDataService } }">{{ dataService.name || dataService.id }}</RouterLink>
                     </dd>
+                    <dt class="col-sm-4">{{ Utils.capitalize($t("main.synchronized")) }}</dt>
+                    <dd class="col-sm-8"><BooleanIcon :value="dataServiceAccess.synchronized" /></dd>
                 </dl>
             </div>
         </div>

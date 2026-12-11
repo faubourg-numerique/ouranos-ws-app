@@ -147,6 +147,7 @@ export default {
                         <tr>
                             <th />
                             <th>{{ Utils.capitalize($t("main.data_service")) }}</th>
+                            <th>{{ Utils.capitalize($t("main.synchronized")) }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -159,6 +160,7 @@ export default {
                             <td>
                                 <RouterLink :to="{ name: 'dataServices.show', params: { dataServiceId: dataServiceAccess.hasDataService } }">{{ dataService(dataServiceAccess.hasDataService).name || dataServiceAccess.hasDataService }}</RouterLink>
                             </td>
+                            <td><BooleanIcon :value="dataServiceAccess.synchronized" /></td>
                         </tr>
                     </tbody>
                 </table>

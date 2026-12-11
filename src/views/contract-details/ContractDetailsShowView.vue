@@ -1,10 +1,12 @@
 <script>
 import ApiErrorAlert from "@/components/ApiErrorAlert";
+import BooleanIcon from "@/components/BooleanIcon";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 
 export default {
     components: {
         ApiErrorAlert,
+        BooleanIcon,
         BreadcrumbNav
     },
     data() {
@@ -86,7 +88,12 @@ export default {
             try {
                 await this.$store.dispatch("contractDetails/destroyContractDetail", { workspaceId: this.workspace.id, contractDetail: this.contractDetail });
             } catch (error) {
+                const route = await this.$store.dispatch("contracts/handlePolicyError", { workspaceId: this.workspace.id, error });
                 this.$store.dispatch("setDisplayLoadingScreen", false);
+                if (route) {
+                    this.$router.replace(route);
+                    return;
+                }
                 this.error = error;
                 this.$swal.fire({
                     title: this.$t("dialogs.contract_detail_deletion_failure"),
@@ -135,6 +142,8 @@ export default {
                         <dt class="col-sm-4">{{ Utils.capitalize($t("main.scope_entity")) }}</dt>
                         <dd class="col-sm-8">{{ scopeEntity.getId() }}<template v-if="scopeEntity.propertyExists('name')"> ({{ scopeEntity.getProperty("name") }})</template></dd>
                     </template>
+                    <dt class="col-sm-4">{{ Utils.capitalize($t("main.synchronized")) }}</dt>
+                    <dd class="col-sm-8"><BooleanIcon :value="contractDetail.synchronized" /></dd>
                 </dl>
             </div>
         </div>

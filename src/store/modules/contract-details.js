@@ -20,6 +20,9 @@ export default {
         }
     },
     mutations: {
+        setContractDetails(state, { workspaceId, contractDetails }) {
+            state.contractDetails[workspaceId] = Object.fromEntries(contractDetails.map(item => [item.id, item]));
+        },
         setContractDetail(state, { workspaceId, contractDetail }) {
             if (!(workspaceId in state.contractDetails)) {
                 state.contractDetails[workspaceId] = {};
@@ -34,20 +37,18 @@ export default {
     actions: {
         async fetchContractDetails({ commit }, workspaceId) {
             const response = await this.$api.get(`/workspace/${workspaceId}/contract-details`);
-            const contractDetails = response.data;
-            contractDetails.forEach(contractDetail => {
-                commit("setContractDetail", { workspaceId, contractDetail });
-            });
+            commit("setContractDetails", { workspaceId, contractDetails: response.data });
         },
-        async storeContractDetail({ commit }, { workspaceId, contractDetail }) {
+        async storeContractDetail({ commit, dispatch }, { workspaceId, contractDetail }) {
             let response;
             try {
                 response = await this.$api.post(`/workspace/${workspaceId}/contract-details`, contractDetail);
             } catch (error) {
-                throw error.response.data || {};
+                throw error.response?.data || { title: error.message };
             }
             contractDetail = response.data;
             commit("setContractDetail", { workspaceId, contractDetail });
+            await dispatch("contracts/refreshPolicyData", { workspaceId }, { root: true });
             return contractDetail;
         },
         async updateContractDetail({ commit, dispatch }, { workspaceId, contractDetail }) {
@@ -58,23 +59,20 @@ export default {
             try {
                 response = await this.$api.put(`/workspace/${workspaceId}/contract-details/${contractDetailId}`, contractDetail);
             } catch (error) {
-                throw error.response.data || {};
+                throw error.response?.data || { title: error.message };
             }
             contractDetail = response.data;
             commit("setContractDetail", { workspaceId, contractDetail });
-            try {
-                await dispatch("contracts/fetchContract", { workspaceId, contractId: contractDetail.hasContract }, { root: true });
-            } catch (error) {
-                throw error.response.data || {};
-            }
+            await dispatch("contracts/refreshPolicyData", { workspaceId }, { root: true });
         },
-        async destroyContractDetail({ commit }, { workspaceId, contractDetail }) {
+        async destroyContractDetail({ commit, dispatch }, { workspaceId, contractDetail }) {
             try {
                 await this.$api.delete(`/workspace/${workspaceId}/contract-details/${contractDetail.id}`);
             } catch (error) {
-                throw error.response.data || {};
+                throw error.response?.data || { title: error.message };
             }
             commit("removeContractDetail", { workspaceId, contractDetail });
+            await dispatch("contracts/refreshPolicyData", { workspaceId }, { root: true });
         }
     }
 };

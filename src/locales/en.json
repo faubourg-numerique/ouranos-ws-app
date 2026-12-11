@@ -1,5 +1,6 @@
 {
     "policy": {
+        "error_details": "Error details and affected IDs",
         "title": "Generate an access policy",
         "language": "Language",
         "api": "API",
@@ -27,6 +28,13 @@
         "context_broker_deletion_question": "Are you sure you want to delete this context broker?",
         "context_broker_update_failure": "The update of the context broker has failed.",
         "data_service_access_credential_deletion_question": "Are you sure you want to delete this data service access credential?",
+        "contract_deletion_question": "Delete this contract and all its contract details? The associated permissions will be recalculated.",
+        "contract_detail_deletion_question": "Delete this contract detail and recalculate the associated permissions?",
+        "contract_creation_failure": "The contract could not be created.",
+        "contract_update_failure": "The contract could not be updated.",
+        "contract_deletion_failure": "The contract could not be deleted.",
+        "contract_detail_creation_failure": "The contract detail could not be created.",
+        "contract_detail_deletion_failure": "The contract detail could not be deleted.",
         "contract_detail_synchronization_failure": "The synchronization of the contract detail has failed.",
         "contract_detail_synchronization_question": "Are you sure you want to synchronize this contract detail?",
         "contract_detail_synchronization_success": "The synchronization of the contract detail was successful.",
